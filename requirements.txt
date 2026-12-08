@@ -1,0 +1,9 @@
+streamlit
+groq
+PyMuPDF
+pydantic
+python-dotenv
+pytesseract
+Pillow
+pandas
+pytest
