@@ -1,24 +1,36 @@
 
 import os
 import json
+import streamlit as st
 
 from dotenv import load_dotenv
 from groq import Groq
-
 from models.invoice import Invoice
 
 load_dotenv()
 
 
+def get_config_value(name: str, default=None):
+    """Read from Streamlit secrets or local environment."""
+    try:
+        value = st.secrets.get(name, default)
+        if value:
+            return str(value)
+    except Exception:
+        pass
+
+    return os.getenv(name, default)
+
+
 def extract_invoice_data(invoice_text: str) -> Invoice:
     """Extract structured invoice information using Groq AI."""
 
-    api_key = os.getenv("GROQ_API_KEY")
-    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    api_key = get_config_value("GROQ_API_KEY")
+    model = get_config_value("GROQ_MODEL", "openai/gpt-oss-20b")
 
     if not api_key:
         raise ValueError(
-            "GROQ_API_KEY is missing. Check your .env file."
+            "GROQ_API_KEY is missing. Configure it in Streamlit Cloud Secrets."
         )
 
     if not invoice_text or not invoice_text.strip():
@@ -70,10 +82,7 @@ def extract_invoice_data(invoice_text: str) -> Invoice:
         response = client.chat.completions.create(
             model=model,
             messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt
-                },
+                {"role": "system", "content": system_prompt},
                 {
                     "role": "user",
                     "content": (
@@ -92,7 +101,6 @@ def extract_invoice_data(invoice_text: str) -> Invoice:
             raise ValueError("Groq returned an empty response.")
 
         extracted_data = json.loads(content)
-
         return Invoice.model_validate(extracted_data)
 
     except Exception as error:
