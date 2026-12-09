@@ -1,4 +1,4 @@
-# InvoiceGuard AI: Tilak R. 
+# InvoiceGuard AI: R Tilak 
 
 An AI-powered invoice extraction, validation and duplicate detection system.
 
